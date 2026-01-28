@@ -1,0 +1,664 @@
+{
+	"info": {
+		"_postman_id": "agent-evaluation-api",
+		"name": "Agent Evaluation API",
+		"description": "API collection for testing the Agent Evaluation System",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8000",
+			"type": "string"
+		},
+		{
+			"key": "team_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "agent_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "template_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "item_id",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "Health & Info",
+			"item": [
+				{
+					"name": "Health Check",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/health",
+							"host": ["{{base_url}}"],
+							"path": ["health"]
+						},
+						"description": "Check if the API is healthy and running"
+					},
+					"response": []
+				},
+				{
+					"name": "API Root",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", ""]
+						},
+						"description": "Get API information and available endpoints"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Teams",
+			"item": [
+				{
+					"name": "List Teams",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const teams = pm.response.json();",
+									"    if (teams.length > 0) {",
+									"        pm.collectionVariables.set('team_id', teams[0].id);",
+									"        console.log('Set team_id:', teams[0].id);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/teams?skip=0&limit=100",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "teams"],
+							"query": [
+								{
+									"key": "skip",
+									"value": "0"
+								},
+								{
+									"key": "limit",
+									"value": "100"
+								}
+							]
+						},
+						"description": "List all teams with pagination"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Team",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/teams/{{team_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "teams", "{{team_id}}"]
+						},
+						"description": "Get a specific team by ID"
+					},
+					"response": []
+				},
+				{
+					"name": "Create Team",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const team = pm.response.json();",
+									"    pm.collectionVariables.set('team_id', team.id);",
+									"    console.log('Created team_id:', team.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Customer Success Team\",\n  \"description\": \"Handles customer onboarding and success\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/teams",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "teams"]
+						},
+						"description": "Create a new team"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Team",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Customer Success Team - Updated\",\n  \"description\": \"Updated description\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/teams/{{team_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "teams", "{{team_id}}"]
+						},
+						"description": "Update an existing team"
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Team",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/teams/{{team_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "teams", "{{team_id}}"]
+						},
+						"description": "Delete a team"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Agents",
+			"item": [
+				{
+					"name": "List All Agents",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const agents = pm.response.json();",
+									"    if (agents.length > 0) {",
+									"        pm.collectionVariables.set('agent_id', agents[0].id);",
+									"        console.log('Set agent_id:', agents[0].id);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/agents?skip=0&limit=100",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "agents"],
+							"query": [
+								{
+									"key": "skip",
+									"value": "0"
+								},
+								{
+									"key": "limit",
+									"value": "100"
+								}
+							]
+						},
+						"description": "List all agents"
+					},
+					"response": []
+				},
+				{
+					"name": "List Agents by Team",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/agents?team_id={{team_id}}&skip=0&limit=100",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "agents"],
+							"query": [
+								{
+									"key": "team_id",
+									"value": "{{team_id}}"
+								},
+								{
+									"key": "skip",
+									"value": "0"
+								},
+								{
+									"key": "limit",
+									"value": "100"
+								}
+							]
+						},
+						"description": "List agents filtered by team"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Agent",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/agents/{{agent_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "agents", "{{agent_id}}"]
+						},
+						"description": "Get a specific agent by ID"
+					},
+					"response": []
+				},
+				{
+					"name": "Create Agent",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const agent = pm.response.json();",
+									"    pm.collectionVariables.set('agent_id', agent.id);",
+									"    console.log('Created agent_id:', agent.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"team_id\": \"{{team_id}}\",\n  \"name\": \"Sarah Johnson\",\n  \"employee_id\": \"EMP999\",\n  \"email\": \"sarah.johnson@example.com\",\n  \"is_active\": true\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/agents",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "agents"]
+						},
+						"description": "Create a new agent"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Agent",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Sarah Johnson - Senior\",\n  \"is_active\": true\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/agents/{{agent_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "agents", "{{agent_id}}"]
+						},
+						"description": "Update an existing agent"
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Agent",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/v1/agents/{{agent_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "agents", "{{agent_id}}"]
+						},
+						"description": "Delete an agent"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Criteria",
+			"item": [
+				{
+					"name": "Templates",
+					"item": [
+						{
+							"name": "List Templates",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code === 200) {",
+											"    const templates = pm.response.json();",
+											"    if (templates.length > 0) {",
+											"        pm.collectionVariables.set('template_id', templates[0].id);",
+											"        console.log('Set template_id:', templates[0].id);",
+											"    }",
+											"}"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/v1/criteria/templates?skip=0&limit=100",
+									"host": ["{{base_url}}"],
+									"path": ["api", "v1", "criteria", "templates"],
+									"query": [
+										{
+											"key": "skip",
+											"value": "0"
+										},
+										{
+											"key": "limit",
+											"value": "100"
+										}
+									]
+								},
+								"description": "List all criteria templates"
+							},
+							"response": []
+						},
+						{
+							"name": "List Templates by Team",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/v1/criteria/templates?team_id={{team_id}}&skip=0&limit=100",
+									"host": ["{{base_url}}"],
+									"path": ["api", "v1", "criteria", "templates"],
+									"query": [
+										{
+											"key": "team_id",
+											"value": "{{team_id}}"
+										},
+										{
+											"key": "skip",
+											"value": "0"
+										},
+										{
+											"key": "limit",
+											"value": "100"
+										}
+									]
+								},
+								"description": "List templates filtered by team"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Template",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/v1/criteria/templates/{{template_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "v1", "criteria", "templates", "{{template_id}}"]
+								},
+								"description": "Get a specific template with all items"
+							},
+							"response": []
+						},
+						{
+							"name": "Create Template with Items",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code === 201) {",
+											"    const template = pm.response.json();",
+											"    pm.collectionVariables.set('template_id', template.id);",
+											"    if (template.criteria_items.length > 0) {",
+											"        pm.collectionVariables.set('item_id', template.criteria_items[0].id);",
+											"    }",
+											"    console.log('Created template_id:', template.id);",
+											"}"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"team_id\": \"{{team_id}}\",\n  \"name\": \"Quality Assurance Template\",\n  \"description\": \"QA evaluation criteria\",\n  \"is_default\": false,\n  \"criteria_items\": [\n    {\n      \"name\": \"Call Opening\",\n      \"description\": \"Professional greeting and introduction\",\n      \"weight\": 0.20,\n      \"scoring_type\": \"scale_5\",\n      \"order\": 1\n    },\n    {\n      \"name\": \"Active Listening\",\n      \"description\": \"Demonstrated understanding of customer needs\",\n      \"weight\": 0.30,\n      \"scoring_type\": \"scale_5\",\n      \"order\": 2\n    },\n    {\n      \"name\": \"Solution Provided\",\n      \"description\": \"Offered appropriate solution or next steps\",\n      \"weight\": 0.30,\n      \"scoring_type\": \"scale_5\",\n      \"order\": 3\n    },\n    {\n      \"name\": \"Call Closing\",\n      \"description\": \"Professional closing with follow-up\",\n      \"weight\": 0.20,\n      \"scoring_type\": \"scale_5\",\n      \"order\": 4\n    }\n  ]\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/v1/criteria/templates",
+									"host": ["{{base_url}}"],
+									"path": ["api", "v1", "criteria", "templates"]
+								},
+								"description": "Create a new criteria template with items"
+							},
+							"response": []
+						},
+						{
+							"name": "Update Template",
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"Quality Assurance Template - Updated\",\n  \"description\": \"Updated QA criteria\",\n  \"is_default\": true\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/v1/criteria/templates/{{template_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "v1", "criteria", "templates", "{{template_id}}"]
+								},
+								"description": "Update a criteria template"
+							},
+							"response": []
+						},
+						{
+							"name": "Delete Template",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/v1/criteria/templates/{{template_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "v1", "criteria", "templates", "{{template_id}}"]
+								},
+								"description": "Delete a criteria template (cascades to items)"
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Items",
+					"item": [
+						{
+							"name": "List Template Items",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code === 200) {",
+											"    const items = pm.response.json();",
+											"    if (items.length > 0) {",
+											"        pm.collectionVariables.set('item_id', items[0].id);",
+											"        console.log('Set item_id:', items[0].id);",
+											"    }",
+											"}"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/v1/criteria/templates/{{template_id}}/items",
+									"host": ["{{base_url}}"],
+									"path": ["api", "v1", "criteria", "templates", "{{template_id}}", "items"]
+								},
+								"description": "List all items for a template"
+							},
+							"response": []
+						},
+						{
+							"name": "Get Item",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/v1/criteria/items/{{item_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "v1", "criteria", "items", "{{item_id}}"]
+								},
+								"description": "Get a specific criteria item"
+							},
+							"response": []
+						},
+						{
+							"name": "Create Item",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code === 201) {",
+											"    const item = pm.response.json();",
+											"    pm.collectionVariables.set('item_id', item.id);",
+											"    console.log('Created item_id:', item.id);",
+											"}"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"Compliance Check\",\n  \"description\": \"Followed all compliance requirements\",\n  \"weight\": 0.15,\n  \"scoring_type\": \"yes_no\",\n  \"order\": 5\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/v1/criteria/templates/{{template_id}}/items",
+									"host": ["{{base_url}}"],
+									"path": ["api", "v1", "criteria", "templates", "{{template_id}}", "items"]
+								},
+								"description": "Add a new item to a template"
+							},
+							"response": []
+						},
+						{
+							"name": "Update Item",
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"Compliance Check - Updated\",\n  \"weight\": 0.25\n}"
+								},
+								"url": {
+									"raw": "{{base_url}}/api/v1/criteria/items/{{item_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "v1", "criteria", "items", "{{item_id}}"]
+								},
+								"description": "Update a criteria item"
+							},
+							"response": []
+						},
+						{
+							"name": "Delete Item",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{base_url}}/api/v1/criteria/items/{{item_id}}",
+									"host": ["{{base_url}}"],
+									"path": ["api", "v1", "criteria", "items", "{{item_id}}"]
+								},
+								"description": "Delete a criteria item"
+							},
+							"response": []
+						}
+					]
+				}
+			]
+		}
+	]
+}

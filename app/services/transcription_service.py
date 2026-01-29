@@ -60,7 +60,17 @@ class TranscriptionService:
         """Load diarization model for speaker identification."""
         if self._diarize_model is None:
             logger.info("Loading diarization model")
-            self._diarize_model = whisperx.DiarizationPipeline(device=self.device)
+            hf_token = settings.hf_token or os.environ.get("HF_TOKEN")
+            if not hf_token:
+                raise RuntimeError(
+                    "HuggingFace token required for diarization. "
+                    "Set HF_TOKEN environment variable or hf_token in config."
+                )
+            from pyannote.audio import Pipeline
+            self._diarize_model = Pipeline.from_pretrained(
+                "pyannote/speaker-diarization-3.1",
+                use_auth_token=hf_token
+            ).to(torch.device(self.device))
         return self._diarize_model
 
     def transcribe_audio(
@@ -117,9 +127,18 @@ class TranscriptionService:
         # Perform diarization if enabled
         if enable_diarization:
             try:
+                import pandas as pd
                 diarize_model = self._load_diarize_model()
-                diarize_segments = diarize_model(audio)
-                result = whisperx.assign_word_speakers(diarize_segments, result)
+                # Pass file path to pyannote pipeline
+                diarization = diarize_model(audio_path)
+                # Convert pyannote Annotation to DataFrame for whisperx
+                diarize_df = pd.DataFrame(
+                    diarization.itertracks(yield_label=True),
+                    columns=['segment', 'label', 'speaker']
+                )
+                diarize_df['start'] = diarize_df['segment'].apply(lambda x: x.start)
+                diarize_df['end'] = diarize_df['segment'].apply(lambda x: x.end)
+                result = whisperx.assign_word_speakers(diarize_df, result)
                 segments = result["segments"]
 
                 # Label first speaker as agent by default

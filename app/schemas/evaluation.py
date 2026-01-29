@@ -13,7 +13,7 @@ class EvaluationCreate(BaseModel):
     audio_path: Optional[str] = None
     transcript: Optional[str] = None
     transcript_segments: Optional[List[Dict[str, Any]]] = None
-    metadata: Optional[Dict[str, Any]] = None
+    eval_metadata: Optional[Dict[str, Any]] = None
 
 
 class EvaluationScoreResponse(BaseModel):
@@ -43,7 +43,7 @@ class EvaluationResponse(BaseModel):
     summary: Optional[str] = None
     status: EvaluationStatus
     error_message: Optional[str] = None
-    metadata: Optional[Dict[str, Any]] = None
+    eval_metadata: Optional[Dict[str, Any]] = None
     created_at: datetime
     evaluated_at: Optional[datetime] = None
     scores: List[EvaluationScoreResponse] = []

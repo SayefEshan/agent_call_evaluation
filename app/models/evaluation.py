@@ -31,7 +31,7 @@ class Evaluation(Base):
     summary = Column(Text, nullable=True)
     status = Column(Enum(EvaluationStatus), default=EvaluationStatus.PENDING)
     error_message = Column(Text, nullable=True)
-    metadata = Column(JSON, nullable=True)
+    eval_metadata = Column(JSON, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     evaluated_at = Column(DateTime(timezone=True), nullable=True)
 

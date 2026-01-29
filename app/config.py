@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     whisper_device: str = "cpu"
     default_first_speaker: str = "agent"
     stereo_agent_channel: str = "left"
+    hf_token: str = ""  # HuggingFace token for speaker diarization
 
     # Ollama
     ollama_base_url: str = "http://localhost:11434"

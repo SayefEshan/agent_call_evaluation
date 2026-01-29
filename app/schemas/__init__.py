@@ -14,6 +14,7 @@ from app.schemas.evaluation import (
     EvaluationScoreResponse,
 )
 from app.schemas.manager import ManagerCreate, ManagerUpdate, ManagerResponse
+from app.schemas.transcribe import TranscriptSegment, TranscribeResponse
 
 __all__ = [
     "TeamCreate",
@@ -34,4 +35,6 @@ __all__ = [
     "ManagerCreate",
     "ManagerUpdate",
     "ManagerResponse",
+    "TranscriptSegment",
+    "TranscribeResponse",
 ]

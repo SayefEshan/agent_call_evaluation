@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from app.api import teams, agents, criteria
+from app.api import teams, agents, criteria, transcribe
 
 api_router = APIRouter()
 
@@ -17,6 +17,7 @@ async def api_root():
             "criteria_templates": "/api/v1/criteria/templates",
             "criteria_items": "/api/v1/criteria/items",
             "evaluations": "/api/v1/evaluations",
+            "transcribe": "/api/v1/transcribe",
         }
     }
 
@@ -25,3 +26,4 @@ async def api_root():
 api_router.include_router(teams.router, prefix="/teams", tags=["teams"])
 api_router.include_router(agents.router, prefix="/agents", tags=["agents"])
 api_router.include_router(criteria.router, prefix="/criteria", tags=["criteria"])
+api_router.include_router(transcribe.router, prefix="/transcribe", tags=["transcription"])
